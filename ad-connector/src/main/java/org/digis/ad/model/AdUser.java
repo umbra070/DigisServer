@@ -41,6 +41,7 @@ public class AdUser {
     private String mailNickname;
     @Attribute(name="manager")
     private String manager;
+    @Attribute(name="msExchMailboxGuid")
     private String msExchMailboxGuid;
     private String company;
     private String department;
