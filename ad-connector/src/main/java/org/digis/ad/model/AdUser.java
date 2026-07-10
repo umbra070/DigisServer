@@ -48,18 +48,33 @@ public class AdUser {
     private String department;
     @Attribute(name="title")
     private String title;
-    @Attribute(name="display")
+    @Attribute(name="displayName")
     private String displayName;
     @Attribute(name="physicalDeliveryOfficeName")
     private String physicalDeliveryOfficeName;
-    @Attribute(name="proxyAddress")
-    private List<String> proxyAddresses;
-    @Attribute(name="showInAddressBook")
-    private String showInAddressBook;
 
     //Per week synchronization
     @Attribute(name="pwdLastSet")
     private String pwdLastSet;
+    @Attribute(name="description")
+    private String description;
+    @Attribute(name="employeeId")
+    private String employeeId;
+    @Attribute(name="mobile")
+    private String mobile;
+    @Attribute(name="userAccountControl")
+    private String userAccountControl;
+    @Attribute(name="accountExpires")
+    private String accountExpires;
+
+    //Атрибуты адреса
+    @Attribute(name="streetAddress")
+    private String streetAddress; //Street, home number
+    @Attribute(name="l")
+    private String city; //City
+    @Attribute(name="st")
+    private String region; // Region
+
 
     //Per month synchronization
 
@@ -68,8 +83,6 @@ public class AdUser {
     private String homeDirectory;
     @Attribute(name="homeDrive")
     private String homeDrive;
-    @Attribute(name="msExchMailboxGuid")
-    private String msExchMailboxGuid;
     @Attribute(name="company")
     private String company;
     @Attribute(name="sAMAccountName")
@@ -120,28 +133,45 @@ public class AdUser {
     private String extensionAttribute14;
     @Attribute(name="extensionAttribute15")
     private String extensionAttribute15;
+    @Attribute(name="homeMDB")
+    private String homeMDB;
 
+    //Exchange attributes
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    @Attribute(name="legacyExchangeDN")
+    private String legacyExchangeDN;
+    @Attribute(name="mDBOverHardQuotaLimit")
+    private String mDBOverHardQuotaLimit;
+    @Attribute(name="mDBOverQuotaLimit")
+    private String mDBOverQuotaLimit;
+    @Attribute(name="mDBStorageQuota")
+    private String mDBStorageQuota;
+    @Attribute(name="mDBUseDefaults")
+    private String mDBUseDefaults;
+    @Attribute(name="msExchHomeServerName")
+    private String msExchHomeServerName;
+    @Attribute(name="msExchMailboxGuid")
+    private String msExchMailboxGuid;
+    @Attribute(name="msExchMobileMailboxFlags")
+    private String msExchMobileMailboxFlags;
+    @Attribute(name="msExchPoliciesExcluded")
+    private String msExchPoliciesExcluded;
+    @Attribute(name="msExchRBACPolicyLink")
+    private String msExchRBACPolicyLink;
+    @Attribute(name="msExchRecipientDisplayType")
+    private String msExchRecipientDisplayType;
+    @Attribute(name="msExchRecipientTypeDetails")
+    private String msExchRecipientTypeDetails;
+    @Attribute(name="msExchSafeSenderHash")
+    private String msExchSafeSenderHash;
+    @Attribute(name="msExchTextMessagingState")
+    private String msExchTextMessagingState;
+    @Attribute(name="msExchUserAccountControl")
+    private String msExchUserAccountControl;
+    @Attribute(name="msExchWhenMailboxCreated")
+    private String msExchWhenMailboxCreated;
+    @Attribute(name="proxyAddresses")
+    private List<String> proxyAddresses;
+    @Attribute(name="showInAddressBook")
+    private String showInAddressBook;
 }
