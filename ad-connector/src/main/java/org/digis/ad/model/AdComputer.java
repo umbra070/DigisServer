@@ -31,7 +31,7 @@ public class AdComputer {
     @Attribute(name="instanceType")
     private String instanceType;
     @Attribute(name="isCriticalSystemObject")
-    private boolean isCriticalSystemObject;
+    private Boolean isCriticalSystemObject;
     @Attribute(name="lastLogoff")
     private String lastLogoff;
     @Attribute(name="lastLogon")

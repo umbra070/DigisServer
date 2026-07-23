@@ -1,6 +1,6 @@
 package org.digis.ad.model;
 
-public class adObject {
+public class AdObject {
     private String objectGUID;
     private String ObjectSid;
     private String distinguishedName;

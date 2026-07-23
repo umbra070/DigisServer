@@ -73,31 +73,31 @@ public class AdGroup {
     @Attribute(name="msExchArbitrationMailBox")
     private String msExchArbitrationMailBox;
     @Attribute(name="msExchBypassAudit")
-    private boolean msExchBypassAudit;
+    private Boolean msExchBypassAudit;
     @Attribute(name="msExchGroupDepartRestriction")
-    private int msExchGroupDepartRestriction;
+    private Integer msExchGroupDepartRestriction;
     @Attribute(name="msExchGroupExternalMemberCount")
-    private int msExchGroupExternalMemberCount;
+    private Integer msExchGroupExternalMemberCount;
     @Attribute(name="msExchGroupJoinRestriction")
-    private int msExchGroupJoinRestriction;
+    private Integer msExchGroupJoinRestriction;
     @Attribute(name="msExchGroupMemberCount")
-    private int msExchGroupMemberCount;
+    private Integer msExchGroupMemberCount;
     @Attribute(name="msExchMailboxAuditEnable")
-    private boolean msExchMailboxAuditEnable;
+    private Boolean msExchMailboxAuditEnable;
     @Attribute(name="msExchMailboxAuditLogAgeLimit")
-    private long msExchMailboxAuditLogAgeLimit;
+    private Long msExchMailboxAuditLogAgeLimit;
     @Attribute(name="msExchMDBRulesQuota")
-    private int msExchMDBRulesQuota;
+    private Integer msExchMDBRulesQuota;
     @Attribute(name="msExchModerationFlags")
-    private int msExchModerationFlags;
+    private Integer msExchModerationFlags;
     @Attribute(name="msExchPoliciesIncluded")
     private String msExchPoliciesIncluded;
     @Attribute(name="msExchRecipientDisplayType")
-    private long msExchRecipientDisplayType;
+    private Long msExchRecipientDisplayType;
     @Attribute(name="msExchRequireAuthToSendTo")
-    private boolean msExchRequireAuthToSendTo;
+    private Boolean msExchRequireAuthToSendTo;
     @Attribute(name="msExchRoleGroupType")
-    private int msExchRoleGroupType;
+    private Integer msExchRoleGroupType;
     @Attribute(name="name")
     private String name;
     @Attribute(name="objectCategory")
