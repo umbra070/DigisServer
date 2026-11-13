@@ -1,4 +1,4 @@
-package org.digis.restapi;
+package org.digis;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

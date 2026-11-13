@@ -1,0 +1,256 @@
+package org.digis.ad.service;
+
+import org.digis.ad.model.AdComputer;
+import org.digis.ad.model.AdContact;
+import org.digis.ad.model.AdGroup;
+import org.digis.ad.model.AdPrinter;
+import org.digis.ad.model.AdUser;
+import org.digis.ad.util.ObjectGuidUtils;
+import org.springframework.ldap.control.PagedResultsCookie;
+import org.springframework.ldap.control.PagedResultsDirContextProcessor;
+import org.springframework.ldap.core.AttributesMapper;
+import org.springframework.ldap.core.LdapTemplate;
+import org.springframework.ldap.support.LdapEncoder;
+import org.springframework.stereotype.Service;
+
+import javax.naming.directory.SearchControls;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * Чтение сущностей Active Directory через {@link LdapTemplate}.
+ * <p>
+ * Содержит готовые {@link AttributesMapper} для всех моделей AD, которые можно
+ * передавать в методы {@code search(...)} шаблона.
+ */
+@Service
+public class AdReader {
+
+    /**
+     * Размер страницы при постраничном поиске. AD по умолчанию отдаёт не более
+     * 1000 записей за один запрос, поэтому без пагинации результаты обрезаются.
+     */
+    private static final int PAGE_SIZE = 1000;
+
+    /**
+     * Атрибуты, запрашиваемые у AD.
+     * <p>
+     * {@code "*"} возвращает все обычные атрибуты. Operational/constructed
+     * атрибуты (distinguishedName, uSNChanged, whenChanged и т.д.) AD отдаёт
+     * только при явном запросе, поэтому их нужно перечислять здесь. Без
+     * {@code distinguishedName} поле {@code @Id} моделей останется пустым.
+     */
+    private static final String[] RETURNING_ATTRIBUTES = {
+            "*",
+            "distinguishedName",
+            "memberOf",
+            "publicDelegatesBL",
+            "showInAddressBook",
+            "dSCorePropagationData",
+            "instanceType",
+            "isCriticalSystemObject",
+            "msDS-User-Account-Control-Computed",
+            "sAMAccountType",
+            "uSNChanged",
+            "uSNCreated",
+            "whenChanged",
+            "whenCreated"
+    };
+
+    /**
+     * В AD объект computer наследует objectClass=user, поэтому для пользователей
+     * дополнительно ограничиваем выборку objectCategory=person.
+     */
+    private static final String USER_FILTER = "(&(objectClass=user)(objectCategory=person))";
+    private static final String GROUP_FILTER = "(objectClass=group)";
+    private static final String COMPUTER_FILTER = "(objectClass=computer)";
+    private static final String CONTACT_FILTER = "(objectClass=contact)";
+    private static final String PRINTER_FILTER = "(objectClass=printQueue)";
+
+    private static final AttributesMapper<AdUser> AD_USER_MAPPER = new AdAttributesMapper<>(AdUser.class);
+    private static final AttributesMapper<AdGroup> AD_GROUP_MAPPER = new AdAttributesMapper<>(AdGroup.class);
+    private static final AttributesMapper<AdComputer> AD_COMPUTER_MAPPER = new AdAttributesMapper<>(AdComputer.class);
+    private static final AttributesMapper<AdContact> AD_CONTACT_MAPPER = new AdAttributesMapper<>(AdContact.class);
+    private static final AttributesMapper<AdPrinter> AD_PRINTER_MAPPER = new AdAttributesMapper<>(AdPrinter.class);
+
+    private final LdapTemplate ldapTemplate;
+
+    public AdReader(LdapTemplate ldapTemplate) {
+        this.ldapTemplate = ldapTemplate;
+    }
+
+    public AttributesMapper<AdUser> adUserAttributesMapper() {
+        return AD_USER_MAPPER;
+    }
+
+    public AttributesMapper<AdGroup> adGroupAttributesMapper() {
+        return AD_GROUP_MAPPER;
+    }
+
+    public AttributesMapper<AdComputer> adComputerAttributesMapper() {
+        return AD_COMPUTER_MAPPER;
+    }
+
+    public AttributesMapper<AdContact> adContactAttributesMapper() {
+        return AD_CONTACT_MAPPER;
+    }
+
+    public AttributesMapper<AdPrinter> adPrinterAttributesMapper() {
+        return AD_PRINTER_MAPPER;
+    }
+
+    public LdapTemplate getLdapTemplate() {
+        return ldapTemplate;
+    }
+
+    public List<AdUser> findAllUsers() {
+        return search(USER_FILTER, adUserAttributesMapper());
+    }
+
+    /**
+     * Ищет пользователя по {@code objectGUID}.
+     * <p>
+     * Атрибут бинарный, поэтому фильтр собирается вручную: GUID переводится
+     * в escaped-байты с учётом порядка байтов Active Directory.
+     *
+     * @throws IllegalArgumentException если GUID имеет неверный формат
+     */
+    public Optional<AdUser> findUserByObjectGuid(String objectGuid) {
+        String filter = userFilter("(objectGUID=" + ObjectGuidUtils.toLdapFilterValue(objectGuid) + ")");
+        return search(filter, adUserAttributesMapper()).stream().findFirst();
+    }
+
+
+
+    /**
+     * Ищет пользователя по адресу электронной почты.
+     * <p>
+     * Поиск выполняется через {@link LdapTemplate}, а не через Spring Data
+     * репозиторий: репозиторий использует ODM-маппинг, который не умеет
+     * преобразовывать бинарные атрибуты AD (GUID, SID) в читаемые строки.
+     */
+    public Optional<AdUser> findUserByMail(String mail) {
+        return findFirstUser("(mail=" + LdapEncoder.filterEncode(
+                Objects.requireNonNull(mail, "mail must not be null")) + ")");
+    }
+
+    /**
+     * Ищет пользователя по {@code sAMAccountName}.
+     *
+     * @see #findUserByMail(String)
+     */
+    public Optional<AdUser> findUserBySAMAccountName(String sAMAccountName) {
+        return findFirstUser("(sAMAccountName=" + LdapEncoder.filterEncode(
+                Objects.requireNonNull(sAMAccountName, "sAMAccountName must not be null")) + ")");
+    }
+
+    public Optional<AdUser> findUserByObjectSid(String objectSid){
+        return findFirstUser("(objectSid=" + LdapEncoder.filterEncode(
+                Objects.requireNonNull(objectSid, "objectSid must not be null")) + ")");
+    }
+
+    /**
+     * Возвращает пользователей указанного подразделения.
+     *
+     * @see #findUserByMail(String)
+     */
+    public List<AdUser> findUsersByDepartment(String department) {
+        String condition = "(department=" + LdapEncoder.filterEncode(
+                Objects.requireNonNull(department, "department must not be null")) + ")";
+        return search(userFilter(condition), adUserAttributesMapper());
+    }
+
+    public List<AdUser> findUsersByTelephoneNumber(String number){
+        String condition = "(telephoneNumber=" + LdapEncoder.filterEncode(
+                Objects.requireNonNull(number, "No such user with this number")) + ")";
+        return search(userFilter(condition), adUserAttributesMapper());
+    }
+
+    private Optional<AdUser> findFirstUser(String condition) {
+        return search(userFilter(condition), adUserAttributesMapper()).stream().findFirst();
+    }
+
+    private static String userFilter(String condition) {
+        return "(&(objectClass=user)(objectCategory=person)" + condition + ")";
+    }
+
+    public List<AdGroup> findAllGroups() {
+        return search(GROUP_FILTER, adGroupAttributesMapper());
+    }
+
+    public List<AdComputer> findAllComputers() {
+        return search(COMPUTER_FILTER, adComputerAttributesMapper());
+    }
+
+    public List<AdContact> findAllContacts() {
+        return search(CONTACT_FILTER, adContactAttributesMapper());
+    }
+
+    public List<AdPrinter> findAllPrinters() {
+        return search(PRINTER_FILTER, adPrinterAttributesMapper());
+    }
+
+    public List<AdUser> findUsersChangedSince(Long lastUsn) {
+        return search(changedSince(USER_FILTER, lastUsn), adUserAttributesMapper());
+    }
+
+    public List<AdGroup> findGroupsChangedSince(Long lastUsn) {
+        return search(changedSince(GROUP_FILTER, lastUsn), adGroupAttributesMapper());
+    }
+
+    public List<AdContact> findContactsChangedSince(Long lastUsn) {
+        return search(changedSince(CONTACT_FILTER, lastUsn), adContactAttributesMapper());
+    }
+
+    public List<AdComputer> findComputersChangedSince(Long lastUsn) {
+        return search(changedSince(COMPUTER_FILTER, lastUsn), adComputerAttributesMapper());
+    }
+
+    public List<AdPrinter> findPrintersChangedSince(Long lastUsn) {
+        return search(changedSince(PRINTER_FILTER, lastUsn), adPrinterAttributesMapper());
+    }
+
+    /**
+     * Дополняет фильтр условием {@code uSNChanged > lastUsn}.
+     * <p>
+     * Используется строгое сравнение: {@code lastUsn} — это уже обработанный USN,
+     * поэтому повторно возвращать эту запись не нужно.
+     */
+    private static String changedSince(String filter, Long lastUsn) {
+        Objects.requireNonNull(lastUsn, "lastUsn must not be null");
+        return String.format("(&%s(uSNChanged>%d))", filter, lastUsn);
+    }
+
+    /**
+     * Выполняет поиск с постраничной выборкой, чтобы не потерять записи сверх
+     * лимита AD (MaxPageSize).
+     */
+    private <T> List<T> search(String filter, AttributesMapper<T> mapper) {
+        List<T> result = new ArrayList<>();
+        PagedResultsCookie cookie = null;
+        do {
+            PagedResultsDirContextProcessor processor =
+                    new PagedResultsDirContextProcessor(PAGE_SIZE, cookie);
+            result.addAll(ldapTemplate.search("", filter, searchControls(), mapper, processor));
+            cookie = processor.getCookie();
+        } while (hasMorePages(cookie));
+        return result;
+    }
+
+    private static boolean hasMorePages(PagedResultsCookie cookie) {
+        if (cookie == null) {
+            return false;
+        }
+        byte[] value = cookie.getCookie();
+        return value != null && value.length > 0;
+    }
+
+    private static SearchControls searchControls() {
+        SearchControls controls = new SearchControls();
+        controls.setSearchScope(SearchControls.SUBTREE_SCOPE);
+        controls.setReturningAttributes(RETURNING_ATTRIBUTES);
+        return controls;
+    }
+}

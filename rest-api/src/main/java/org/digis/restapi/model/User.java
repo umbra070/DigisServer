@@ -1,52 +1,42 @@
 package org.digis.restapi.model;
 
-import org.springframework.ldap.odm.annotations.Attribute;
-import org.springframework.ldap.odm.annotations.Id;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-import javax.naming.Name;
 import java.util.List;
 
+/**
+ * DTO пользователя для REST API.
+ * Не содержит LDAP-аннотаций: слой API не должен зависеть от деталей AD.
+ */
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class User {
-    //Per hour synchronization
+
+    private String accountExpires;
+    private Integer adminCount;
+    private String altRecipient;
+    private List<String> authOrig;
     private String badPasswordTime;
-    private String whenChanged;
-    private Name distinguishedName;
-    private String secondName;
-    private String firstName;
-    private String fullName;
+    private Integer badPwdCount;
     private String objectName;
-    private String mail;
-    private String lastLogon;
-    private String extensionNumber;
-    private String mailNickname;
-    private String manager;
-    private String department;
-    private String title;
-    private String displayName;
-    private String physicalDeliveryOfficeName;
-    private List<String> proxyAddresses;
-    private String showInAddressBook;
-
-    //Per week synchronization
-    private String pwdLastSet;
-
-    //Per month synchronization
-
-    //Non synchronization
-    private String homeDirectory;
-    private String homeDrive;
-    private String msExchMailboxGuid;
+    private Integer codePage;
     private String company;
-    private String sAMAccountName;
-    private String userPrincipalName;
-    private String objectClass;
-    private String objectCategory;
-    private String objectGUID;
-    private String objectSid;
-    private String whenCreated;
-    private String sAMAccountType;
-
-    //Manual only synchronization
+    private Integer countryCode;
+    private Boolean deliverAndRedirect;
+    private String department;
+    private String description;
+    private String displayName;
+    private String distinguishedName;
+    private Integer dLMemDefault;
+    private List<String> dLMemRejectPerms;
+    private List<String> dLMemSubmitPerms;
+    private List<String> dSCorePropagationData;
+    private String employeeId;
     private String extensionAttribute1;
     private String extensionAttribute2;
     private String extensionAttribute3;
@@ -62,4 +52,114 @@ public class User {
     private String extensionAttribute13;
     private String extensionAttribute14;
     private String extensionAttribute15;
+    private String firstName;
+    private String homeDirectory;
+    private String homeDrive;
+    private String homeMDB;
+    private String homeMTA;
+    private String homePhone;
+    private String info;
+    private String initials;
+    private Integer instanceType;
+    private Integer internetEncoding;
+    private Boolean isCriticalSystemObject;
+    private String city;
+    private String lastLogoff;
+    private String lastLogon;
+    private String lastLogonTimestamp;
+    private String legacyExchangeDN;
+    private String lockoutTime;
+    private Integer logonCount;
+    private String mail;
+    private String mailNickname;
+    private String manager;
+    private String mDBOverHardQuotaLimit;
+    private String mDBOverQuotaLimit;
+    private String mDBStorageQuota;
+    private String mDBUseDefaults;
+    private List<String> memberOf;
+    private String mobile;
+    private String msDSUserAccountControlComputed;
+    private Integer msExchALObjectVersion;
+    private String msExchArchiveDatabaseLink;
+    private String msExchArchiveGUID;
+    private String msExchArchiveName;
+    private Long msExchArchiveQuota;
+    private Long msExchArchiveWarnQuota;
+    private String msExchBlockedSendersHash;
+    private Boolean msExchBypassAudit;
+    private Long msExchCalendarLoggingQuota;
+    private Long msExchDumpsterQuota;
+    private Long msExchDumpsterWarningQuota;
+    private Integer msExchELCMailboxFlags;
+    private String msExchExtensionCustomAttribute1;
+    private String msExchExtensionCustomAttribute2;
+    private String msExchExtensionCustomAttribute3;
+    private String msExchExtensionCustomAttribute4;
+    private String msExchExtensionCustomAttribute5;
+    private Boolean msExchHideFromAddressLists;
+    private String msExchHomeServerName;
+    private Integer msExchLocalizationFlags;
+    private Boolean msExchMailboxAuditEnable;
+    private Long msExchMailboxAuditLogAgeLimit;
+    private String msExchMailboxGuid;
+    private String msExchMailboxTemplateLink;
+    private String msExchMobileMailboxFlags;
+    private Integer msExchModerationFlags;
+    private List<String> msExchPoliciesExcluded;
+    private List<String> msExchPoliciesIncluded;
+    private Integer msExchProvisioningFlags;
+    private String msExchRBACPolicyLink;
+    private String msExchRecipientDisplayType;
+    private Integer msExchRecipientSoftDeletedStatus;
+    private String msExchRecipientTypeDetails;
+    private Boolean msExchRequireAuthToSendTo;
+    private String msExchSafeRecipientsHash;
+    private String msExchSafeSenderHash;
+    private String msExchSafeSendersHash;
+    private String msExchStsRefreshTokensValidFrom;
+    private String msExchTextMessagingState;
+    private List<String> msExchUMDtmfMap;
+    private Integer msExchUMEnabledFlags;
+    private Integer msExchUMListInDirectorySearch;
+    private String msExchUseOAB;
+    private String msExchUserAccountControl;
+    private Long msExchVersion;
+    private String msExchWhenMailboxCreated;
+    private String msExchWhenSoftDeletedTime;
+    private String fullName;
+    private String objectCategory;
+    private List<String> objectClass;
+    private String objectGUID;
+    private String objectSid;
+    private String pager;
+    private String physicalDeliveryOfficeName;
+    private String postalAddress;
+    private String postalCode;
+    private String postOfficeBox;
+    private Integer primaryGroupID;
+    private String profilePath;
+    private List<String> protocolSettings;
+    private List<String> proxyAddresses;
+    private List<String> publicDelegates;
+    private List<String> publicDelegatesBL;
+    private String pwdLastSet;
+    private String sAMAccountName;
+    private String sAMAccountType;
+    private String scriptPath;
+    private List<String> showInAddressBook;
+    private String secondName;
+    private String region;
+    private String street;
+    private String streetAddress;
+    private String extensionNumber;
+    private String textEncodedORAddress;
+    private String title;
+    private String userAccountControl;
+    private String userPrincipalName;
+    private String userWorkstations;
+    private Long uSNChanged;
+    private Long uSNCreated;
+    private String whenChanged;
+    private String whenCreated;
 }
