@@ -1,7 +1,7 @@
 package org.digis.persistence.repository;
 
-import org.digis.persistence.entity.SyncStateReposytory;
+import org.digis.persistence.entity.SyncStateEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface SyncStateRepository extends JpaRepository<SyncStateReposytory, String> {
+public interface SyncStateRepository extends JpaRepository<SyncStateEntity, String> {
 }

@@ -17,7 +17,7 @@ import java.time.Instant;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class SyncStateReposytory {
+public class SyncStateEntity {
     /** Тип сущности: USER, GROUP, COMPUTER, PRINTER, CONTACT. */
     @Id
     @Column(name = "entity_type", nullable = false, length = 32)
@@ -27,6 +27,6 @@ public class SyncStateReposytory {
     @Column(name = "last_usn", nullable = false)
     private Long lastUsn;
 
-    @Column(name= "last_usn_at", nullable = false)
+    @Column(name = "last_sync_at", nullable = false)
     private Instant lastSyncAt;
 }

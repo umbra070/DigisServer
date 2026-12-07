@@ -11,6 +11,14 @@ import org.springframework.ldap.odm.annotations.Id;
 import javax.naming.Name;
 import java.util.List;
 
+/**
+ * Модель пользователя Active Directory.
+ * <p>
+ * Бинарные атрибуты AD ({@code objectGUID}, {@code objectSid},
+ * {@code msExchArchiveGUID}, {@code msExchMailboxGuid} и hash-поля Exchange)
+ * хранятся в исходном виде {@code byte[]}. В человекочитаемые строки их
+ * преобразует слой DTO.
+ */
 @Entry(objectClasses = {"top", "person", "organizationalPerson", "user"})
 @Data
 @Builder
@@ -159,6 +167,9 @@ public final class AdUser {
     @Attribute(name = "l")
     private String city;
 
+    @Attribute(name = "isDeleted")
+    private Boolean isDeleted;
+
     @Attribute(name = "lastLogoff")
     private String lastLogoff;
 
@@ -214,7 +225,7 @@ public final class AdUser {
     private String msExchArchiveDatabaseLink;
 
     @Attribute(name = "msExchArchiveGUID")
-    private String msExchArchiveGUID;
+    private byte[] msExchArchiveGUID;
 
     @Attribute(name = "msExchArchiveName")
     private String msExchArchiveName;
@@ -226,7 +237,7 @@ public final class AdUser {
     private Long msExchArchiveWarnQuota;
 
     @Attribute(name = "msExchBlockedSendersHash")
-    private String msExchBlockedSendersHash;
+    private byte[] msExchBlockedSendersHash;
 
     @Attribute(name = "msExchBypassAudit")
     private Boolean msExchBypassAudit;
@@ -274,7 +285,7 @@ public final class AdUser {
     private Long msExchMailboxAuditLogAgeLimit;
 
     @Attribute(name = "msExchMailboxGuid")
-    private String msExchMailboxGuid;
+    private byte[] msExchMailboxGuid;
 
     @Attribute(name = "msExchMailboxTemplateLink")
     private String msExchMailboxTemplateLink;
@@ -310,13 +321,13 @@ public final class AdUser {
     private Boolean msExchRequireAuthToSendTo;
 
     @Attribute(name = "msExchSafeRecipientsHash")
-    private String msExchSafeRecipientsHash;
+    private byte[] msExchSafeRecipientsHash;
 
     @Attribute(name = "msExchSafeSenderHash")
-    private String msExchSafeSenderHash;
+    private byte[] msExchSafeSenderHash;
 
     @Attribute(name = "msExchSafeSendersHash")
-    private String msExchSafeSendersHash;
+    private byte[] msExchSafeSendersHash;
 
     @Attribute(name = "msExchStsRefreshTokensValidFrom")
     private String msExchStsRefreshTokensValidFrom;
@@ -358,10 +369,10 @@ public final class AdUser {
     private List<String> objectClass;
 
     @Attribute(name = "objectGUID")
-    private String objectGUID;
+    private byte[] objectGuid;
 
     @Attribute(name = "objectSid")
-    private String objectSid;
+    private byte[] objectSid;
 
     @Attribute(name = "pager")
     private String pager;
@@ -424,7 +435,7 @@ public final class AdUser {
     private String streetAddress;
 
     @Attribute(name = "telephoneNumber")
-    private String extensionNumber;
+    private String telephoneNumber;
 
     @Attribute(name = "textEncodedORAddress")
     private String textEncodedORAddress;

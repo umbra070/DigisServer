@@ -1,17 +1,22 @@
 package org.digis.ad.service;
 
+import org.digis.ad.config.LdapConfig;
+import org.digis.ad.control.ShowDeletedControlDirContextProcessor;
 import org.digis.ad.model.AdComputer;
 import org.digis.ad.model.AdContact;
 import org.digis.ad.model.AdGroup;
 import org.digis.ad.model.AdPrinter;
 import org.digis.ad.model.AdUser;
 import org.digis.ad.util.ObjectGuidUtils;
+import org.digis.ad.util.SidUtils;
 import org.springframework.ldap.control.PagedResultsCookie;
 import org.springframework.ldap.control.PagedResultsDirContextProcessor;
 import org.springframework.ldap.core.AttributesMapper;
 import org.springframework.ldap.core.LdapTemplate;
+import org.springframework.ldap.core.support.LdapContextSource;
 import org.springframework.ldap.support.LdapEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ObjectUtils;
 
 import javax.naming.directory.SearchControls;
 import java.util.ArrayList;
@@ -27,6 +32,7 @@ import java.util.Optional;
  */
 @Service
 public class AdReader {
+
 
     /**
      * Размер страницы при постраничном поиске. AD по умолчанию отдаёт не более
@@ -76,9 +82,12 @@ public class AdReader {
     private static final AttributesMapper<AdPrinter> AD_PRINTER_MAPPER = new AdAttributesMapper<>(AdPrinter.class);
 
     private final LdapTemplate ldapTemplate;
+    private final LdapConfig config;
 
-    public AdReader(LdapTemplate ldapTemplate) {
+    public AdReader(LdapTemplate ldapTemplate,
+                    LdapConfig config) {
         this.ldapTemplate = ldapTemplate;
+        this.config = config;
     }
 
     public AttributesMapper<AdUser> adUserAttributesMapper() {
@@ -105,6 +114,8 @@ public class AdReader {
         return ldapTemplate;
     }
 
+    //Users
+
     public List<AdUser> findAllUsers() {
         return search(USER_FILTER, adUserAttributesMapper());
     }
@@ -117,11 +128,16 @@ public class AdReader {
      *
      * @throws IllegalArgumentException если GUID имеет неверный формат
      */
-    public Optional<AdUser> findUserByObjectGuid(String objectGuid) {
+    public List<AdUser> findUserByObjectGuid(String objectGuid) {
         String filter = userFilter("(objectGUID=" + ObjectGuidUtils.toLdapFilterValue(objectGuid) + ")");
-        return search(filter, adUserAttributesMapper()).stream().findFirst();
+        return search(filter, adUserAttributesMapper());
     }
 
+    public List<AdUser> findUserByObjectSid(String objectSid) {
+        Objects.requireNonNull(objectSid, "objectSid must not be null");
+        String filter = userFilter("(objectSid=" + SidUtils.toLdapFilterValue(objectSid) + ")");
+        return search(filter, adUserAttributesMapper());
+    }
 
 
     /**
@@ -131,9 +147,10 @@ public class AdReader {
      * репозиторий: репозиторий использует ODM-маппинг, который не умеет
      * преобразовывать бинарные атрибуты AD (GUID, SID) в читаемые строки.
      */
-    public Optional<AdUser> findUserByMail(String mail) {
-        return findFirstUser("(mail=" + LdapEncoder.filterEncode(
-                Objects.requireNonNull(mail, "mail must not be null")) + ")");
+    public List<AdUser> findUserByMail(String mail) {
+        String condition = "(mail=" + LdapEncoder.filterEncode(
+                Objects.requireNonNull(mail, "mail must not be null")) + ")";
+        return search(userFilter(condition), adUserAttributesMapper());
     }
 
     /**
@@ -141,15 +158,12 @@ public class AdReader {
      *
      * @see #findUserByMail(String)
      */
-    public Optional<AdUser> findUserBySAMAccountName(String sAMAccountName) {
-        return findFirstUser("(sAMAccountName=" + LdapEncoder.filterEncode(
-                Objects.requireNonNull(sAMAccountName, "sAMAccountName must not be null")) + ")");
+    public List<AdUser> findUserBySAMAccountName(String sAMAccountName) {
+        String condition = "(sAMAccountName=" + LdapEncoder.filterEncode(
+                Objects.requireNonNull(sAMAccountName, "sAMAccount не должен быть null")) + ")";
+        return search(userFilter(condition), adUserAttributesMapper());
     }
 
-    public Optional<AdUser> findUserByObjectSid(String objectSid){
-        return findFirstUser("(objectSid=" + LdapEncoder.filterEncode(
-                Objects.requireNonNull(objectSid, "objectSid must not be null")) + ")");
-    }
 
     /**
      * Возвращает пользователей указанного подразделения.
@@ -162,7 +176,7 @@ public class AdReader {
         return search(userFilter(condition), adUserAttributesMapper());
     }
 
-    public List<AdUser> findUsersByTelephoneNumber(String number){
+    public List<AdUser> findUsersByTelephoneNumber(String number) {
         String condition = "(telephoneNumber=" + LdapEncoder.filterEncode(
                 Objects.requireNonNull(number, "No such user with this number")) + ")";
         return search(userFilter(condition), adUserAttributesMapper());
@@ -175,14 +189,40 @@ public class AdReader {
     private static String userFilter(String condition) {
         return "(&(objectClass=user)(objectCategory=person)" + condition + ")";
     }
+    private static String computerFilter(String condition){
+        return "(&(objectClass=computer)(objectCategory=Computer)" + condition + ")";
+    }
+
+    //Groups
 
     public List<AdGroup> findAllGroups() {
         return search(GROUP_FILTER, adGroupAttributesMapper());
     }
 
+    //Computers
+
     public List<AdComputer> findAllComputers() {
         return search(COMPUTER_FILTER, adComputerAttributesMapper());
     }
+
+    public List<AdComputer> findComputerByName(String name){
+        String condition = "(cn=" + LdapEncoder.filterEncode(Objects.requireNonNull(name,
+                "с данным именем компьютера не обнаружено")) + ")";
+        return search(computerFilter(condition), adComputerAttributesMapper());
+    }
+
+    public List<AdComputer> findComputerByObjectSid(String objectSid){
+        Objects.requireNonNull(objectSid, "objectSid must not be null");
+        String filter = userFilter("(objectSid=" + SidUtils.toLdapFilterValue(objectSid) + ")");
+        return search(filter, adComputerAttributesMapper());
+    }
+
+    public List<AdComputer> findComputerByObjectGuid(String objectGuid) {
+        String filter = userFilter("(objectGUID=" + ObjectGuidUtils.toLdapFilterValue(objectGuid) + ")");
+        return search(filter, adComputerAttributesMapper());
+    }
+
+    //Contacts
 
     public List<AdContact> findAllContacts() {
         return search(CONTACT_FILTER, adContactAttributesMapper());
@@ -191,6 +231,7 @@ public class AdReader {
     public List<AdPrinter> findAllPrinters() {
         return search(PRINTER_FILTER, adPrinterAttributesMapper());
     }
+
 
     public List<AdUser> findUsersChangedSince(Long lastUsn) {
         return search(changedSince(USER_FILTER, lastUsn), adUserAttributesMapper());
@@ -252,5 +293,22 @@ public class AdReader {
         controls.setSearchScope(SearchControls.SUBTREE_SCOPE);
         controls.setReturningAttributes(RETURNING_ATTRIBUTES);
         return controls;
+    }
+
+    public List<AdUser> findDeletedUsersChangedSince(long lastUsn) {
+        ShowDeletedControlDirContextProcessor showDeleted = new ShowDeletedControlDirContextProcessor();
+        String deletedBase = "CN=Deleted Objects," + config.contextSource().getBaseLdapName();
+        String filter = String.format("(&(objectClass=User)(isDeleted=TRUE)(uSNChanged>%d))", lastUsn);
+        SearchControls controls = new SearchControls();
+        controls.setSearchScope(SearchControls.SUBTREE_SCOPE);
+        controls.setReturningAttributes(RETURNING_ATTRIBUTES);
+
+        return ldapTemplate.search(
+                deletedBase,
+                filter,
+                controls,
+                adUserAttributesMapper(),
+                showDeleted
+        );
     }
 }
