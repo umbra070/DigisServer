@@ -23,8 +23,8 @@ import java.util.List;
 public class ComputerEntity {
 
     @Id
-    @Column(name = "object_guid", nullable = false, updatable = false, length = 36)
-    private String objectGUID;
+    @Column(name = "object_guid", nullable = false, updatable = false)
+    private byte[] objectGuid;
 
     @Column(name = "account_expires")
     private String accountExpires;
@@ -96,7 +96,7 @@ public class ComputerEntity {
     private List<String> objectClass;
 
     @Column(name = "object_sid")
-    private String objectSid;
+    private byte[] objectSid;
 
     @Column(name = "operating_system")
     private String operatingSystem;

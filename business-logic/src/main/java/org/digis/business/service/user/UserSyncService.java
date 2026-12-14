@@ -50,7 +50,7 @@ public class UserSyncService {
      */
     @Transactional
     public void fullSync() {
-        logger.info("Starting FULL user sync");
+        logger.info("Начинается полная синхронизация сущности User из ActiveDirectory в BD");
         List<AdUser> users = adReader.findAllUsers();
         long maxUsn = 0;
         for (AdUser u : users) {

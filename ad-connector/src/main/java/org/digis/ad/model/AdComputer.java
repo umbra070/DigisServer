@@ -82,10 +82,10 @@ public final class AdComputer {
     private List<String> objectClass;
 
     @Attribute(name = "objectGUID")
-    private String objectGUID;
+    private byte[] objectGUID;
 
     @Attribute(name = "objectSid")
-    private String objectSid;
+    private byte[] objectSid;
 
     @Attribute(name = "operatingSystem")
     private String operatingSystem;
