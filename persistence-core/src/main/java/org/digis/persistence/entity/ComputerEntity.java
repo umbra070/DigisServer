@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import java.time.Instant;
 import java.util.List;
 
 @Entity
@@ -55,6 +56,9 @@ public class ComputerEntity {
 
     @Column(name = "instance_type")
     private Integer instanceType;
+
+    @Column(name = "synced_at")
+    private Instant syncedAt;
 
     @Column(name = "is_critical_system_object")
     private Boolean isCriticalSystemObject;

@@ -36,5 +36,6 @@ CREATE TABLE IF NOT EXISTS ad_computers (
     usn_changed                  BIGINT,
     usn_created                  BIGINT,
     when_changed                 VARCHAR(255),
-    when_created                 VARCHAR(255)
+    when_created                 VARCHAR(255),
+    synced_at                    TIMESTAMP
 );
