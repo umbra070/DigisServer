@@ -176,6 +176,10 @@ public class AdReader {
         return search(userFilter(condition), adUserAttributesMapper());
     }
 
+    public List<AdUser> findUsersChangedSince(Long lastUsn) {
+        return search(changedSince(USER_FILTER, lastUsn), adUserAttributesMapper());
+    }
+
     public List<AdUser> findUsersByTelephoneNumber(String number) {
         String condition = "(telephoneNumber=" + LdapEncoder.filterEncode(
                 Objects.requireNonNull(number, "No such user with this number")) + ")";
@@ -222,6 +226,10 @@ public class AdReader {
         return search(filter, adComputerAttributesMapper());
     }
 
+    public List<AdComputer> findComputersChangedSince(Long lastUsn) {
+        return search(changedSince(COMPUTER_FILTER, lastUsn), adComputerAttributesMapper());
+    }
+
     //Contacts
 
     public List<AdContact> findAllContacts() {
@@ -233,9 +241,7 @@ public class AdReader {
     }
 
 
-    public List<AdUser> findUsersChangedSince(Long lastUsn) {
-        return search(changedSince(USER_FILTER, lastUsn), adUserAttributesMapper());
-    }
+
 
     public List<AdGroup> findGroupsChangedSince(Long lastUsn) {
         return search(changedSince(GROUP_FILTER, lastUsn), adGroupAttributesMapper());
@@ -245,9 +251,7 @@ public class AdReader {
         return search(changedSince(CONTACT_FILTER, lastUsn), adContactAttributesMapper());
     }
 
-    public List<AdComputer> findComputersChangedSince(Long lastUsn) {
-        return search(changedSince(COMPUTER_FILTER, lastUsn), adComputerAttributesMapper());
-    }
+
 
     public List<AdPrinter> findPrintersChangedSince(Long lastUsn) {
         return search(changedSince(PRINTER_FILTER, lastUsn), adPrinterAttributesMapper());
@@ -308,6 +312,23 @@ public class AdReader {
                 filter,
                 controls,
                 adUserAttributesMapper(),
+                showDeleted
+        );
+    }
+
+    public List<AdComputer> findDeletedComputersChangedSince(long lastUsn) {
+        ShowDeletedControlDirContextProcessor showDeleted = new ShowDeletedControlDirContextProcessor();
+        String deletedBase = "CN=Deleted Objects," + config.contextSource().getBaseLdapName();
+        String filter = String.format("(&(objectClass=Computer)(isDeleted=TRUE)(uSNChanged>%d))", lastUsn);
+        SearchControls controls = new SearchControls();
+        controls.setSearchScope(SearchControls.SUBTREE_SCOPE);
+        controls.setReturningAttributes(RETURNING_ATTRIBUTES);
+
+        return ldapTemplate.search(
+                deletedBase,
+                filter,
+                controls,
+                adComputerAttributesMapper(),
                 showDeleted
         );
     }

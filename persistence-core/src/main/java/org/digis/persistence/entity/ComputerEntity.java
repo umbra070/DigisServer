@@ -137,4 +137,7 @@ public class ComputerEntity {
 
     @Column(name = "when_created")
     private String whenCreated;
+
+    @Column(name= "is_deleted")
+    private Boolean isDeleted = false;
 }

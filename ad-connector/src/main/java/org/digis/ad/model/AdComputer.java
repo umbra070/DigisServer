@@ -51,6 +51,9 @@ public final class AdComputer {
     @Attribute(name = "isCriticalSystemObject")
     private Boolean isCriticalSystemObject;
 
+    @Attribute(name = "isDeleted")
+    private Boolean isDeleted = false;
+
     @Attribute(name = "lastLogoff")
     private String lastLogoff;
 

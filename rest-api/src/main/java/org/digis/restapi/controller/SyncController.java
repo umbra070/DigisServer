@@ -1,9 +1,13 @@
 package org.digis.restapi.controller;
 
 import jakarta.validation.Valid;
+import org.digis.business.dto.computer.ComputerDto;
+import org.digis.business.dto.computer.ComputerDtoDev;
 import org.digis.business.dto.user.UserDto;
 import org.digis.business.dto.user.UserDtoDev;
+import org.digis.business.mapper.ComputerMapper;
 import org.digis.business.mapper.UserMapper;
+import org.digis.business.service.computer.ComputerSyncService;
 import org.digis.business.service.user.UserSyncService;
 import org.digis.restapi.controller.dto.GuidDto;
 import org.springframework.http.ResponseEntity;
@@ -21,9 +25,12 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/sync")
 public class SyncController {
     private final UserSyncService userSyncService;
+    private final ComputerSyncService computerSyncService;
 
-    public SyncController(UserSyncService userSyncService) {
+    public SyncController(UserSyncService userSyncService,
+                          ComputerSyncService computerSyncService) {
         this.userSyncService = userSyncService;
+        this.computerSyncService = computerSyncService;
     }
 
     /**
@@ -34,7 +41,13 @@ public class SyncController {
     @PostMapping("/users/full")
     public ResponseEntity<String> fullUserSync() {
         userSyncService.fullSync();
-        return ResponseEntity.ok("Full users sync completed");
+        return ResponseEntity.ok("Полная синхронизация сущностей User завершена");
+    }
+
+    @PostMapping("/computers/full")
+    public ResponseEntity<String> fullComputerSync(){
+        computerSyncService.fullSync();
+        return ResponseEntity.ok("Полная синхронизация сущностей Computer завершена");
     }
 
     /**
@@ -46,7 +59,13 @@ public class SyncController {
     @PostMapping("/users/delta")
     public ResponseEntity<String> deltaUserSync() {
         userSyncService.deltaSync();
-        return ResponseEntity.ok("Delta users sync completed");
+        return ResponseEntity.ok("Delta синхронизация сущностей User завершена");
+    }
+
+    @PostMapping("/computer/delta")
+    public ResponseEntity<String> deltaComputerSync(){
+        computerSyncService.deltaSync();
+        return ResponseEntity.ok("Delta синхронизация сущностей Computer завершена");
     }
 
     /**
@@ -59,6 +78,13 @@ public class SyncController {
     public ResponseEntity<UserDto> updateUser(@Valid @RequestBody GuidDto dto) {
         return ResponseEntity.ok(
                 UserMapper.toUserDto(userSyncService.updateUser(dto.objectGuid()), UserDtoDev::new));
+    }
+    @PostMapping("/Computer/manual/update/from_ad/object_guid")
+    public ResponseEntity<ComputerDto> updateComputer(@Valid @RequestBody GuidDto dto){
+        return ResponseEntity.ok(
+                ComputerMapper.toComputerDto(computerSyncService.updateComputer(dto.objectGuid()),
+                        ComputerDtoDev::new)
+        );
     }
 
     /**
