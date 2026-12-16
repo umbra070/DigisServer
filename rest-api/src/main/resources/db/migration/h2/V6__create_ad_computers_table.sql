@@ -1,4 +1,4 @@
-﻿-- V6: Create ad_computers table to fully mirror the AdComputer model.
+-- V6: Create ad_computers table to fully mirror the AdComputer model.
 -- H2: multi-valued attributes are stored as VARCHAR(255) ARRAY.
 CREATE TABLE IF NOT EXISTS ad_computers (
     object_guid                   VARCHAR(36)   NOT NULL PRIMARY KEY,

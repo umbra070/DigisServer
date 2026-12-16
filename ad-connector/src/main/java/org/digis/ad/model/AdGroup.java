@@ -91,7 +91,7 @@ public final class AdGroup {
     private String extensionAttribute15;
 
     @Attribute(name = "groupType")
-    private String groupType;
+    private Integer groupType;
 
     @Attribute(name = "info")
     private String info;
@@ -124,7 +124,7 @@ public final class AdGroup {
     private List<String> memberOf;
 
     @Attribute(name = "msExchAddressBookFlags")
-    private String msExchAddressBookFlags;
+    private Integer msExchAddressBookFlags;
 
     @Attribute(name = "msExchALObjectVersion")
     private Integer msExchALObjectVersion;
@@ -235,10 +235,10 @@ public final class AdGroup {
     private List<String> objectClass;
 
     @Attribute(name = "objectGUID")
-    private String objectGUID;
+    private byte[] objectGUID;
 
     @Attribute(name = "objectSid")
-    private String objectSid;
+    private byte[] objectSid;
 
     @Attribute(name = "proxyAddresses")
     private List<String> proxyAddresses;

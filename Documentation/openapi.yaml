@@ -1,0 +1,692 @@
+openapi: 3.0.3
+info:
+  title: DigisServer REST API
+  version: 1.0.0
+  description: |
+    REST API для поиска пользователей/компьютеров в Active Directory и локальной БД,
+    а также для ручной синхронизации AD -> DB.
+    Примечание: search/sync операции используют POST, так как параметры передаются в JSON body.
+servers:
+  - url: http://localhost:8080
+    description: Local server
+tags:
+  - name: Users
+    description: Поиск пользователей
+  - name: Computers
+    description: Поиск компьютеров
+  - name: Sync
+    description: Ручная синхронизация
+paths:
+  /api/users/search/ad/guid:
+    post:
+      tags: [Users]
+      summary: Поиск пользователя в AD по objectGUID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GuidDto' }
+      responses:
+        '200': { description: Найден, content: { application/json: { schema: { $ref: '#/components/schemas/UserDtoDev' } } } }
+        '400': { description: Невалидный запрос }
+        '404': { description: Не найден }
+  /api/users/search/db/guid:
+    post:
+      tags: [Users]
+      summary: Поиск пользователя в БД по objectGUID
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/GuidDto' } } } }
+      responses:
+        '200': { description: Найден, content: { application/json: { schema: { $ref: '#/components/schemas/UserDtoDev' } } } }
+        '400': { description: Невалидный запрос }
+        '404': { description: Не найден }
+  /api/users/search/ad/sid:
+    post:
+      tags: [Users]
+      summary: Поиск пользователя в AD по objectSid
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/SidDto' } } } }
+      responses:
+        '200': { description: Найден, content: { application/json: { schema: { $ref: '#/components/schemas/UserDtoDev' } } } }
+        '400': { description: Невалидный запрос }
+        '404': { description: Не найден }
+  /api/users/search/db/sid:
+    post:
+      tags: [Users]
+      summary: Поиск пользователя в БД по objectSid
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/SidDto' } } } }
+      responses:
+        '200': { description: Найден, content: { application/json: { schema: { $ref: '#/components/schemas/UserDtoDev' } } } }
+        '400': { description: Невалидный запрос }
+        '404': { description: Не найден }
+  /api/users/search/ad/phone:
+    post:
+      tags: [Users]
+      summary: Поиск пользователей в AD по telephoneNumber
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ExtensionPhoneNumberDto' } } } }
+      responses:
+        '200': { description: Список найденных пользователей, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/UserDtoDev' } } } } }
+        '404': { description: Не найдено }
+  /api/users/search/db/phone:
+    post:
+      tags: [Users]
+      summary: Поиск пользователей в БД по telephoneNumber
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ExtensionPhoneNumberDto' } } } }
+      responses:
+        '200': { description: Список найденных пользователей, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/UserDtoDev' } } } } }
+        '404': { description: Не найдено }
+  /api/users/search/ad/mail:
+    post:
+      tags: [Users]
+      summary: Поиск пользователя в AD по mail
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/MailDto' } } } }
+      responses:
+        '200': { description: Найден, content: { application/json: { schema: { $ref: '#/components/schemas/UserDtoDev' } } } }
+        '404': { description: Не найден }
+  /api/users/search/db/mail:
+    post:
+      tags: [Users]
+      summary: Поиск пользователя в БД по mail
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/MailDto' } } } }
+      responses:
+        '200': { description: Найден, content: { application/json: { schema: { $ref: '#/components/schemas/UserDtoDev' } } } }
+        '404': { description: Не найден }
+  /api/users/search/ad/samaccount:
+    post:
+      tags: [Users]
+      summary: Поиск пользователя в AD по sAMAccountName
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/UsernameDto' } } } }
+      responses:
+        '200': { description: Найден, content: { application/json: { schema: { $ref: '#/components/schemas/UserDtoDev' } } } }
+        '404': { description: Не найден }
+  /api/users/search/db/samaccount:
+    post:
+      tags: [Users]
+      summary: Поиск пользователя в БД по sAMAccountName
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/UsernameDto' } } } }
+      responses:
+        '200': { description: Найден, content: { application/json: { schema: { $ref: '#/components/schemas/UserDtoDev' } } } }
+        '404': { description: Не найден }
+  /api/computers/search/ad/cn:
+    post:
+      tags: [Computers]
+      summary: Поиск компьютера в AD по cn
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CnDto' } } } }
+      responses:
+        '200': { description: Найден, content: { application/json: { schema: { $ref: '#/components/schemas/ComputerDtoDev' } } } }
+        '404': { description: Не найден }
+  /api/computers/search/db/cn:
+    post:
+      tags: [Computers]
+      summary: Поиск компьютера в БД по cn
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CnDto' } } } }
+      responses:
+        '200': { description: Найден, content: { application/json: { schema: { $ref: '#/components/schemas/ComputerDtoDev' } } } }
+        '404': { description: Не найден }
+  /api/computers/search/ad/object_sid:
+    post:
+      tags: [Computers]
+      summary: Поиск компьютера в AD по objectSid
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/SidDto' } } } }
+      responses:
+        '200': { description: Найден, content: { application/json: { schema: { $ref: '#/components/schemas/ComputerDtoDev' } } } }
+        '404': { description: Не найден }
+  /api/computers/search/db/object_sid:
+    post:
+      tags: [Computers]
+      summary: Поиск компьютера в БД по objectSid
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/SidDto' } } } }
+      responses:
+        '200': { description: Найден, content: { application/json: { schema: { $ref: '#/components/schemas/ComputerDtoDev' } } } }
+        '404': { description: Не найден }
+  /api/computers/search/ad/object_guid:
+    post:
+      tags: [Computers]
+      summary: Поиск компьютера в AD по objectGUID
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/GuidDto' } } } }
+      responses:
+        '200': { description: Найден, content: { application/json: { schema: { $ref: '#/components/schemas/ComputerDtoDev' } } } }
+        '404': { description: Не найден }
+  /api/computers/search/db/object_guid:
+    post:
+      tags: [Computers]
+      summary: Поиск компьютера в БД по objectGUID
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/GuidDto' } } } }
+      responses:
+        '200': { description: Найден, content: { application/json: { schema: { $ref: '#/components/schemas/ComputerDtoDev' } } } }
+        '404': { description: Не найден }
+  /api/sync/users/full:
+    post:
+      tags: [Sync]
+      summary: Полная синхронизация пользователей из AD в БД
+      responses:
+        '200': { description: Успешно, content: { text/plain: { schema: { type: string } } } }
+  /api/sync/users/delta:
+    post:
+      tags: [Sync]
+      summary: Дельта-синхронизация пользователей из AD в БД
+      responses:
+        '200': { description: Успешно, content: { text/plain: { schema: { type: string } } } }
+  /api/sync/user/manual/update/from_ad/object_guid:
+    post:
+      tags: [Sync]
+      summary: Обновить пользователя в БД данными из AD
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/GuidDto' } } } }
+      responses:
+        '200': { description: Обновлён, content: { application/json: { schema: { $ref: '#/components/schemas/UserDtoDev' } } } }
+  /api/sync/user/manual/add/from_ad/object_guid:
+    post:
+      tags: [Sync]
+      summary: Добавить пользователя из AD в БД
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/GuidDto' } } } }
+      responses:
+        '200': { description: Добавлен, content: { application/json: { schema: { $ref: '#/components/schemas/UserDtoDev' } } } }
+  /api/sync/computers/full:
+    post:
+      tags: [Sync]
+      summary: Полная синхронизация компьютеров из AD в БД
+      responses:
+        '200': { description: Успешно, content: { text/plain: { schema: { type: string } } } }
+  /api/sync/computer/delta:
+    post:
+      tags: [Sync]
+      summary: Дельта-синхронизация компьютеров из AD в БД (текущий путь в коде)
+      responses:
+        '200': { description: Успешно, content: { text/plain: { schema: { type: string } } } }
+  /api/sync/Computer/manual/update/from_ad/object_guid:
+    post:
+      tags: [Sync]
+      summary: Обновить компьютер в БД данными из AD (текущий путь в коде)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/GuidDto' } } } }
+      responses:
+        '200': { description: Обновлён, content: { application/json: { schema: { $ref: '#/components/schemas/ComputerDtoDev' } } } }
+  /api/sync/computer/manual/add/from_ad/object_guid:
+    post:
+      tags: [Sync]
+      summary: Добавить компьютер из AD в БД
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/GuidDto' } } } }
+      responses:
+        '200': { description: Добавлен, content: { application/json: { schema: { $ref: '#/components/schemas/ComputerDtoDev' } } } }
+components:
+  schemas:
+    GuidDto:
+      type: object
+      required: [objectGuid]
+      properties:
+        objectGuid:
+          type: string
+          example: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+    SidDto:
+      type: object
+      required: [objectSid]
+      properties:
+        objectSid:
+          type: string
+          example: "S-1-5-21-..."
+    CnDto:
+      type: object
+      required: [cn]
+      properties:
+        cn:
+          type: string
+          example: "PC-001"
+    MailDto:
+      type: object
+      required: [mail]
+      properties:
+        mail:
+          type: string
+          format: email
+    UsernameDto:
+      type: object
+      required: [username]
+      properties:
+        username:
+          type: string
+    ExtensionPhoneNumberDto:
+      type: object
+      required: [phoneNumber]
+      properties:
+        phoneNumber:
+          type: string
+    UserDtoDev:
+      type: object
+      description: DTO пользователя (бинарные AD-поля возвращаются как строки GUID/SID/Base64).
+      properties:
+        objectGuid:
+          type: string
+        secondName:
+          type: string
+        firstName:
+          type: string
+        fullName:
+          type: string
+        displayName:
+          type: string
+        mail:
+          type: string
+        sAMAccountName:
+          type: string
+        userPrincipalName:
+          type: string
+        department:
+          type: string
+        title:
+          type: string
+        manager:
+          type: string
+        telephoneNumber:
+          type: string
+        mobile:
+          type: string
+        company:
+          type: string
+        physicalDeliveryOfficeName:
+          type: string
+        msExchMailboxGuid:
+          type: string
+        legacyExchangeDN:
+          type: string
+        whenCreated:
+          type: string
+        whenChanged:
+          type: string
+        uSNChanged:
+          type: integer
+          format: int64
+        isDeleted:
+          type: boolean
+        syncedAt:
+          type: string
+          format: date-time
+        accountExpires:
+          type: string
+        adminCount:
+          type: integer
+          format: int32
+        altRecipient:
+          type: string
+        badPasswordTime:
+          type: string
+        badPwdCount:
+          type: integer
+          format: int32
+        objectName:
+          type: string
+        codePage:
+          type: integer
+          format: int32
+        countryCode:
+          type: integer
+          format: int32
+        deliverAndRedirect:
+          type: boolean
+        description:
+          type: string
+        dLMemDefault:
+          type: integer
+          format: int32
+        employeeId:
+          type: string
+        extensionAttribute1:
+          type: string
+        extensionAttribute2:
+          type: string
+        extensionAttribute3:
+          type: string
+        extensionAttribute4:
+          type: string
+        extensionAttribute5:
+          type: string
+        extensionAttribute6:
+          type: string
+        extensionAttribute7:
+          type: string
+        extensionAttribute8:
+          type: string
+        extensionAttribute9:
+          type: string
+        extensionAttribute10:
+          type: string
+        extensionAttribute11:
+          type: string
+        extensionAttribute12:
+          type: string
+        extensionAttribute13:
+          type: string
+        extensionAttribute14:
+          type: string
+        extensionAttribute15:
+          type: string
+        homeDirectory:
+          type: string
+        homeDrive:
+          type: string
+        homeMDB:
+          type: string
+        homeMTA:
+          type: string
+        homePhone:
+          type: string
+        info:
+          type: string
+        initials:
+          type: string
+        instanceType:
+          type: integer
+          format: int32
+        internetEncoding:
+          type: integer
+          format: int32
+        isCriticalSystemObject:
+          type: boolean
+        city:
+          type: string
+        lastLogoff:
+          type: string
+        lastLogon:
+          type: string
+        lastLogonTimestamp:
+          type: string
+        lockoutTime:
+          type: string
+        logonCount:
+          type: integer
+          format: int32
+        mailNickname:
+          type: string
+        mDBOverHardQuotaLimit:
+          type: string
+        mDBOverQuotaLimit:
+          type: string
+        mDBStorageQuota:
+          type: string
+        mDBUseDefaults:
+          type: string
+        msDSUserAccountControlComputed:
+          type: string
+        msExchALObjectVersion:
+          type: integer
+          format: int32
+        msExchArchiveDatabaseLink:
+          type: string
+        msExchArchiveGUID:
+          type: string
+        msExchArchiveName:
+          type: string
+        msExchArchiveQuota:
+          type: integer
+          format: int64
+        msExchArchiveWarnQuota:
+          type: integer
+          format: int64
+        msExchBlockedSendersHash:
+          type: string
+        msExchBypassAudit:
+          type: boolean
+        msExchCalendarLoggingQuota:
+          type: integer
+          format: int64
+        msExchDumpsterQuota:
+          type: integer
+          format: int64
+        msExchDumpsterWarningQuota:
+          type: integer
+          format: int64
+        msExchELCMailboxFlags:
+          type: integer
+          format: int32
+        msExchExtensionCustomAttribute1:
+          type: string
+        msExchExtensionCustomAttribute2:
+          type: string
+        msExchExtensionCustomAttribute3:
+          type: string
+        msExchExtensionCustomAttribute4:
+          type: string
+        msExchExtensionCustomAttribute5:
+          type: string
+        msExchHideFromAddressLists:
+          type: boolean
+        msExchHomeServerName:
+          type: string
+        msExchLocalizationFlags:
+          type: integer
+          format: int32
+        msExchMailboxAuditEnable:
+          type: boolean
+        msExchMailboxAuditLogAgeLimit:
+          type: integer
+          format: int64
+        msExchMailboxTemplateLink:
+          type: string
+        msExchMobileMailboxFlags:
+          type: string
+        msExchModerationFlags:
+          type: integer
+          format: int32
+        msExchProvisioningFlags:
+          type: integer
+          format: int32
+        msExchRBACPolicyLink:
+          type: string
+        msExchRecipientDisplayType:
+          type: string
+        msExchRecipientSoftDeletedStatus:
+          type: integer
+          format: int32
+        msExchRecipientTypeDetails:
+          type: string
+        msExchRequireAuthToSendTo:
+          type: boolean
+        msExchSafeRecipientsHash:
+          type: string
+        msExchSafeSenderHash:
+          type: string
+        msExchSafeSendersHash:
+          type: string
+        msExchStsRefreshTokensValidFrom:
+          type: string
+        msExchTextMessagingState:
+          type: string
+        msExchUMEnabledFlags:
+          type: integer
+          format: int32
+        msExchUMListInDirectorySearch:
+          type: integer
+          format: int32
+        msExchUseOAB:
+          type: string
+        msExchUserAccountControl:
+          type: string
+        msExchVersion:
+          type: integer
+          format: int64
+        msExchWhenMailboxCreated:
+          type: string
+        msExchWhenSoftDeletedTime:
+          type: string
+        objectCategory:
+          type: string
+        objectSid:
+          type: string
+        pager:
+          type: string
+        postalAddress:
+          type: string
+        postalCode:
+          type: string
+        postOfficeBox:
+          type: string
+        primaryGroupID:
+          type: integer
+          format: int32
+        profilePath:
+          type: string
+        pwdLastSet:
+          type: string
+        sAMAccountType:
+          type: string
+        scriptPath:
+          type: string
+        region:
+          type: string
+        street:
+          type: string
+        streetAddress:
+          type: string
+        textEncodedORAddress:
+          type: string
+        userAccountControl:
+          type: string
+        userWorkstations:
+          type: string
+        uSNCreated:
+          type: integer
+          format: int64
+        authOrig:
+          type: array
+          items:
+            type: string
+        dLMemRejectPerms:
+          type: array
+          items:
+            type: string
+        dLMemSubmitPerms:
+          type: array
+          items:
+            type: string
+        dSCorePropagationData:
+          type: array
+          items:
+            type: string
+        memberOf:
+          type: array
+          items:
+            type: string
+        msExchPoliciesExcluded:
+          type: array
+          items:
+            type: string
+        msExchPoliciesIncluded:
+          type: array
+          items:
+            type: string
+        msExchUMDtmfMap:
+          type: array
+          items:
+            type: string
+        objectClass:
+          type: array
+          items:
+            type: string
+        protocolSettings:
+          type: array
+          items:
+            type: string
+        proxyAddresses:
+          type: array
+          items:
+            type: string
+        publicDelegates:
+          type: array
+          items:
+            type: string
+        publicDelegatesBL:
+          type: array
+          items:
+            type: string
+        showInAddressBook:
+          type: array
+          items:
+            type: string
+    ComputerDtoDev:
+      type: object
+      description: DTO компьютера (objectGUID/objectSid возвращаются как читаемые строки).
+      properties:
+        accountExpires:
+          type: string
+        badPasswordTime:
+          type: string
+        badPwdCount:
+          type: integer
+          format: int32
+        cn:
+          type: string
+        description:
+          type: string
+        displayName:
+          type: string
+        distinguishedName:
+          type: string
+        dNSHostName:
+          type: string
+        instanceType:
+          type: integer
+          format: int32
+        isCriticalSystemObject:
+          type: boolean
+        isDeleted:
+          type: boolean
+        lastLogoff:
+          type: string
+        lastLogon:
+          type: string
+        lastLogonTimestamp:
+          type: string
+        location:
+          type: string
+        logonCount:
+          type: integer
+          format: int32
+        managedBy:
+          type: string
+        name:
+          type: string
+        objectCategory:
+          type: string
+        objectGUID:
+          type: string
+        objectSid:
+          type: string
+        operatingSystem:
+          type: string
+        operatingSystemServicePack:
+          type: string
+        operatingSystemVersion:
+          type: string
+        primaryGroupID:
+          type: integer
+          format: int32
+        pwdLastSet:
+          type: string
+        sAMAccountName:
+          type: string
+        sAMAccountType:
+          type: string
+        userAccountControl:
+          type: string
+        uSNChanged:
+          type: integer
+          format: int64
+        uSNCreated:
+          type: integer
+          format: int64
+        whenChanged:
+          type: string
+        whenCreated:
+          type: string
+        dSCorePropagationData:
+          type: array
+          items:
+            type: string
+        memberOf:
+          type: array
+          items:
+            type: string
+        objectClass:
+          type: array
+          items:
+            type: string
+        servicePrincipalName:
+          type: array
+          items:
+            type: string

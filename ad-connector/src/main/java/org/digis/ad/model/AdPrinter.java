@@ -55,7 +55,7 @@ public final class AdPrinter {
     private List<String> objectClass;
 
     @Attribute(name = "objectGUID")
-    private String objectGUID;
+    private byte[] objectGUID;
 
     @Attribute(name = "portName")
     private String portName;

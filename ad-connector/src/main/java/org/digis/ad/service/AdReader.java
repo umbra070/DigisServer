@@ -90,32 +90,41 @@ public class AdReader {
         this.config = config;
     }
 
+    /** Mapper для чтения пользователей AD. */
     public AttributesMapper<AdUser> adUserAttributesMapper() {
         return AD_USER_MAPPER;
     }
 
+    /** Mapper для чтения групп AD. */
     public AttributesMapper<AdGroup> adGroupAttributesMapper() {
         return AD_GROUP_MAPPER;
     }
 
+    /** Mapper для чтения компьютеров AD. */
     public AttributesMapper<AdComputer> adComputerAttributesMapper() {
         return AD_COMPUTER_MAPPER;
     }
 
+    /** Mapper для чтения контактов AD. */
     public AttributesMapper<AdContact> adContactAttributesMapper() {
         return AD_CONTACT_MAPPER;
     }
 
+    /** Mapper для чтения принтеров AD. */
     public AttributesMapper<AdPrinter> adPrinterAttributesMapper() {
         return AD_PRINTER_MAPPER;
     }
 
+    /** Возвращает настроенный {@link LdapTemplate}. */
     public LdapTemplate getLdapTemplate() {
         return ldapTemplate;
     }
 
     //Users
 
+    /**
+     * Возвращает всех пользователей AD (объекты person/user, без компьютеров).
+     */
     public List<AdUser> findAllUsers() {
         return search(USER_FILTER, adUserAttributesMapper());
     }
@@ -133,6 +142,13 @@ public class AdReader {
         return search(filter, adUserAttributesMapper());
     }
 
+    /**
+     * Ищет пользователя по {@code objectSid}.
+     *
+     * @param objectSid SID в формате {@code S-1-5-...}
+     * @return список найденных пользователей
+     * @throws IllegalArgumentException если SID имеет неверный формат
+     */
     public List<AdUser> findUserByObjectSid(String objectSid) {
         Objects.requireNonNull(objectSid, "objectSid must not be null");
         String filter = userFilter("(objectSid=" + SidUtils.toLdapFilterValue(objectSid) + ")");
@@ -176,10 +192,22 @@ public class AdReader {
         return search(userFilter(condition), adUserAttributesMapper());
     }
 
+    /**
+     * Ищет пользователей, изменённых после указанного {@code uSNChanged}.
+     *
+     * @param lastUsn последний обработанный USN
+     * @return список изменённых пользователей
+     */
     public List<AdUser> findUsersChangedSince(Long lastUsn) {
         return search(changedSince(USER_FILTER, lastUsn), adUserAttributesMapper());
     }
 
+    /**
+     * Ищет пользователей по добавочному номеру телефона.
+     *
+     * @param number номер телефона
+     * @return список найденных пользователей
+     */
     public List<AdUser> findUsersByTelephoneNumber(String number) {
         String condition = "(telephoneNumber=" + LdapEncoder.filterEncode(
                 Objects.requireNonNull(number, "No such user with this number")) + ")";
@@ -199,43 +227,73 @@ public class AdReader {
 
     //Groups
 
+    /** Возвращает все группы Active Directory. */
     public List<AdGroup> findAllGroups() {
         return search(GROUP_FILTER, adGroupAttributesMapper());
     }
 
     //Computers
 
+    /** Возвращает все компьютеры Active Directory. */
     public List<AdComputer> findAllComputers() {
         return search(COMPUTER_FILTER, adComputerAttributesMapper());
     }
 
+    /**
+     * Ищет компьютеры по имени {@code cn}.
+     *
+     * @param name имя компьютера
+     * @return список найденных компьютеров
+     */
     public List<AdComputer> findComputerByName(String name){
         String condition = "(cn=" + LdapEncoder.filterEncode(Objects.requireNonNull(name,
                 "с данным именем компьютера не обнаружено")) + ")";
         return search(computerFilter(condition), adComputerAttributesMapper());
     }
 
+    /**
+     * Ищет компьютеры по {@code objectSid}.
+     *
+     * @param objectSid SID в формате {@code S-1-5-...}
+     * @return список найденных компьютеров
+     * @throws IllegalArgumentException если SID имеет неверный формат
+     */
     public List<AdComputer> findComputerByObjectSid(String objectSid){
         Objects.requireNonNull(objectSid, "objectSid must not be null");
-        String filter = userFilter("(objectSid=" + SidUtils.toLdapFilterValue(objectSid) + ")");
+        String filter = computerFilter("(objectSid=" + SidUtils.toLdapFilterValue(objectSid) + ")");
         return search(filter, adComputerAttributesMapper());
     }
 
+    /**
+     * Ищет компьютер по {@code objectGUID}.
+     *
+     * @param objectGuid GUID в формате {@code xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}
+     * @return список найденных компьютеров
+     * @throws IllegalArgumentException если GUID имеет неверный формат
+     */
     public List<AdComputer> findComputerByObjectGuid(String objectGuid) {
-        String filter = userFilter("(objectGUID=" + ObjectGuidUtils.toLdapFilterValue(objectGuid) + ")");
+        String filter = computerFilter("(objectGUID=" + ObjectGuidUtils.toLdapFilterValue(objectGuid) + ")");
         return search(filter, adComputerAttributesMapper());
     }
 
+    /**
+     * Ищет компьютеры, изменённые после указанного {@code uSNChanged}.
+     *
+     * @param lastUsn последний обработанный USN
+     * @return список изменённых компьютеров
+     */
     public List<AdComputer> findComputersChangedSince(Long lastUsn) {
         return search(changedSince(COMPUTER_FILTER, lastUsn), adComputerAttributesMapper());
     }
 
     //Contacts
 
+    /** Возвращает все контакты Active Directory. */
     public List<AdContact> findAllContacts() {
         return search(CONTACT_FILTER, adContactAttributesMapper());
     }
 
+    /** Возвращает все принтеры Active Directory. */
     public List<AdPrinter> findAllPrinters() {
         return search(PRINTER_FILTER, adPrinterAttributesMapper());
     }
@@ -243,16 +301,34 @@ public class AdReader {
 
 
 
+    /**
+     * Ищет группы, изменённые после указанного {@code uSNChanged}.
+     *
+     * @param lastUsn последний обработанный USN
+     * @return список изменённых групп
+     */
     public List<AdGroup> findGroupsChangedSince(Long lastUsn) {
         return search(changedSince(GROUP_FILTER, lastUsn), adGroupAttributesMapper());
     }
 
+    /**
+     * Ищет контакты, изменённые после указанного {@code uSNChanged}.
+     *
+     * @param lastUsn последний обработанный USN
+     * @return список изменённых контактов
+     */
     public List<AdContact> findContactsChangedSince(Long lastUsn) {
         return search(changedSince(CONTACT_FILTER, lastUsn), adContactAttributesMapper());
     }
 
 
 
+    /**
+     * Ищет принтеры, изменённые после указанного {@code uSNChanged}.
+     *
+     * @param lastUsn последний обработанный USN
+     * @return список изменённых принтеров
+     */
     public List<AdPrinter> findPrintersChangedSince(Long lastUsn) {
         return search(changedSince(PRINTER_FILTER, lastUsn), adPrinterAttributesMapper());
     }
@@ -299,6 +375,12 @@ public class AdReader {
         return controls;
     }
 
+    /**
+     * Ищет удалённых пользователей (контейнер Deleted Objects), изменённых после указанного USN.
+     *
+     * @param lastUsn последний обработанный USN
+     * @return список удалённых пользователей
+     */
     public List<AdUser> findDeletedUsersChangedSince(long lastUsn) {
         ShowDeletedControlDirContextProcessor showDeleted = new ShowDeletedControlDirContextProcessor();
         String deletedBase = "CN=Deleted Objects," + config.contextSource().getBaseLdapName();
@@ -316,6 +398,12 @@ public class AdReader {
         );
     }
 
+    /**
+     * Ищет удалённые компьютеры (контейнер Deleted Objects), изменённые после указанного USN.
+     *
+     * @param lastUsn последний обработанный USN
+     * @return список удалённых компьютеров
+     */
     public List<AdComputer> findDeletedComputersChangedSince(long lastUsn) {
         ShowDeletedControlDirContextProcessor showDeleted = new ShowDeletedControlDirContextProcessor();
         String deletedBase = "CN=Deleted Objects," + config.contextSource().getBaseLdapName();

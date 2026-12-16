@@ -160,7 +160,7 @@ public final class AdContact {
     private List<String> objectClass;
 
     @Attribute(name = "objectGUID")
-    private String objectGUID;
+    private byte[] objectGUID;
 
     @Attribute(name = "otherFacsimileTelephoneNumber")
     private List<String> otherFacsimileTelephoneNumber;
