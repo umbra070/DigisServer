@@ -1,0 +1,1 @@
+﻿ALTER TABLE ad_computers ADD COLUMN IF NOT EXISTS is_deleted BOOLEAN;

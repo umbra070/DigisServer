@@ -5,6 +5,11 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
+/**
+ * Базовый DTO компьютера для REST API.
+ * <p>
+ * Содержит общие поля, которые есть у всех представлений компьютера.
+ */
 @Data
 @SuperBuilder
 @NoArgsConstructor

@@ -11,6 +11,13 @@ import org.springframework.ldap.odm.annotations.Id;
 import javax.naming.Name;
 import java.util.List;
 
+/**
+ * Модель компьютера Active Directory.
+ * <p>
+ * Бинарные атрибуты AD ({@code objectGUID}, {@code objectSid}) хранятся в
+ * исходном виде {@code byte[]}. В человекочитаемые строки их преобразует
+ * слой DTO.
+ */
 @Entry(objectClasses = {"top", "person", "organizationalPerson", "user", "computer"})
 @Data
 @Builder
@@ -51,6 +58,7 @@ public final class AdComputer {
     @Attribute(name = "isCriticalSystemObject")
     private Boolean isCriticalSystemObject;
 
+    @Builder.Default
     @Attribute(name = "isDeleted")
     private Boolean isDeleted = false;
 

@@ -1,7 +1,6 @@
 package org.digis.business.service.computer;
 
 import org.digis.ad.model.AdComputer;
-import org.digis.ad.model.AdUser;
 import org.digis.ad.service.AdReader;
 import org.digis.ad.util.ObjectGuidUtils;
 import org.digis.business.mapper.ComputerMapper;
@@ -20,6 +19,9 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
+/**
+ * Сервис синхронизации компьютеров Active Directory с локальной БД.
+ */
 @Service
 public class ComputerSyncService {
     private static final String ENTITY_TYPE = "COMPUTER";
@@ -39,13 +41,16 @@ public class ComputerSyncService {
         this.syncStateRepository = syncStateRepository;
     }
 
+    /**
+     * Полностью синхронизирует компьютеры из AD в локальную БД.
+     */
     @Transactional
-    public void fullSync(){
+    public void fullSync() {
         logger.info("Начинается полная синхронизация сущности Computer из ActiveDirectory в BD");
         logger.info("Обращение к Active Directory...");
         List<AdComputer> adComputers = adReader.findAllComputers();
         logger.info("Найдено {} записей", adComputers.size());
-        AtomicReference<Long> maxUsn = new AtomicReference<>((long) 0);
+        AtomicReference<Long> maxUsn = new AtomicReference<>(0L);
         List<ComputerEntity> dbComputers = adComputers.stream()
                 .map(ComputerMapper::toEntity)
                 .map(computerRepository::save)
@@ -57,8 +62,12 @@ public class ComputerSyncService {
         updateSyncState(maxUsn.get());
     }
 
+    /**
+     * Синхронизирует компьютеры, изменённые после последнего сохранённого
+     * {@code uSNChanged}, и помечает удалённые компьютеры.
+     */
     @Transactional
-    public void deltaSync(){
+    public void deltaSync() {
         long lastUsn = getLastUsn();
         AtomicLong maxUsn = new AtomicLong(lastUsn);
         logger.info("Начинается дельта синхронизация сущности Computer из ActiveDirectory");
@@ -77,8 +86,8 @@ public class ComputerSyncService {
         logger.info("Поиск и запись удаленных объектов...");
         List<AdComputer> deletedAdComputers = adReader.findDeletedComputersChangedSince(lastUsn);
 
-        for(AdComputer c : deletedAdComputers){
-            if(c.getUSNChanged() != null){
+        for (AdComputer c : deletedAdComputers) {
+            if (c.getUSNChanged() != null) {
                 maxUsn.set(Math.max(maxUsn.get(), c.getUSNChanged()));
             }
             logger.info("Поиск объектов в БД для обновления статуса удаления");
@@ -91,13 +100,23 @@ public class ComputerSyncService {
                         computerRepository.save(comp);
                     });
         }
+        updateSyncState(maxUsn.get());
     }
 
-    public ComputerEntity updateComputer(String objectGuid){
+    /**
+     * Обновляет компьютер в локальной БД актуальными данными из AD.
+     *
+     * @param objectGuid GUID компьютера
+     * @return сохранённый компьютер
+     * @throws RuntimeException если компьютер не найден в AD или локальной БД
+     */
+    @Transactional
+    public ComputerEntity updateComputer(String objectGuid) {
         logger.info("Поиск компьютера в ActiveDirectory по GUID {}...", objectGuid);
-        AdComputer adComputer = adReader.findComputerByObjectGuid(objectGuid).stream()
+        ComputerEntity adComputer = adReader.findComputerByObjectGuid(objectGuid).stream()
                 .peek(c -> logger.info("Найден компьютер {}", c.getCn()))
                 .findFirst()
+                .map(ComputerMapper::toEntity)
                 .orElseThrow(() -> new RuntimeException(String.format("Компьютер с GUID %s не найден",
                         objectGuid)));
         logger.info("Поиск компьютера в базе данных по GUID {}...", objectGuid);
@@ -113,18 +132,25 @@ public class ComputerSyncService {
         return computerRepository.save(dbComputer);
     }
 
-    public ComputerEntity addComputerFromAd(String objectGuid){
+    /**
+     * Добавляет компьютер из AD в локальную БД.
+     *
+     * @param objectGuid GUID компьютера
+     * @return сохранённый компьютер
+     * @throws RuntimeException если компьютер не найден в AD
+     */
+    @Transactional
+    public ComputerEntity addComputerFromAd(String objectGuid) {
         logger.info("Поиск компьютера в ActiveDirectory по GUID {}...", objectGuid);
         AdComputer adComputer = adReader.findComputerByObjectGuid(objectGuid).stream()
                 .peek(c -> logger.info("Найден компьютер {}", c.getCn()))
                 .findFirst()
-                .orElseThrow(() -> new RuntimeException(String.format("Компьютер с GUID %s не найден",
+                .orElseThrow(() -> new RuntimeException(String.format("Компьютер с GUID %s не найден в AD",
                         objectGuid)));
         logger.info("Копирование данных...");
         ComputerEntity dbComputer = ComputerMapper.toEntity(adComputer);
         logger.info("Запись данных в БД...");
         return computerRepository.save(dbComputer);
-
     }
 
     private void updateSyncState(long lastUsn) {

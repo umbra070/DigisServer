@@ -99,4 +99,13 @@ public class SyncController {
                 UserMapper.toUserDto(userSyncService.adUserFromAd(dto.objectGuid()), UserDtoDev::new));
     }
 
+    @PostMapping("/computer/manual/add/from_ad/object_guid")
+    public ResponseEntity<ComputerDto> addComputerFromAd(@Valid @RequestBody GuidDto dto){
+        return ResponseEntity.ok(
+                ComputerMapper.toComputerDto(computerSyncService.addComputerFromAd(
+                        dto.objectGuid()),
+                        ComputerDtoDev::new
+                ));
+    }
+
 }

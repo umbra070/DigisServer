@@ -14,6 +14,13 @@ import org.hibernate.type.SqlTypes;
 import java.time.Instant;
 import java.util.List;
 
+/**
+ * JPA-сущность компьютера AD, сохранённого в локальной БД.
+ * <p>
+ * Бинарные атрибуты AD ({@code objectGUID}, {@code objectSid}) хранятся в
+ * исходном виде {@code byte[]}. В человекочитаемые строки их преобразует
+ * слой DTO.
+ */
 @Entity
 @Table(name = "ad_computers")
 @Data
@@ -57,7 +64,7 @@ public class ComputerEntity {
     @Column(name = "instance_type")
     private Integer instanceType;
 
-    @Column(name = "synced_at")
+    @Column(name = "synced_at", nullable = false)
     private Instant syncedAt;
 
     @Column(name = "is_critical_system_object")
@@ -138,6 +145,7 @@ public class ComputerEntity {
     @Column(name = "when_created")
     private String whenCreated;
 
-    @Column(name= "is_deleted")
+    @Builder.Default
+    @Column(name = "is_deleted", nullable = false)
     private Boolean isDeleted = false;
 }

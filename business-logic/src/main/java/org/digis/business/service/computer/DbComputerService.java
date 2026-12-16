@@ -10,27 +10,51 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/**
+ * Сервис чтения компьютеров из локальной базы данных.
+ * <p>
+ * Строковые идентификаторы из REST API преобразуются в бинарный формат AD
+ * перед обращением к репозиторию.
+ */
 @Service
 public class DbComputerService {
 
     private final ComputerRepository computerRepository;
     private final Logger logger = LoggerFactory.getLogger(DbComputerService.class);
 
-    public DbComputerService(ComputerRepository computerRepository){
+    public DbComputerService(ComputerRepository computerRepository) {
         this.computerRepository = computerRepository;
     }
 
-    public List<ComputerEntity> getComputerByObjectSid(String objectSid){
+    /**
+     * Ищет компьютеры по {@code objectSid}.
+     *
+     * @param objectSid SID в формате {@code S-1-5-...}
+     * @return список найденных компьютеров
+     */
+    public List<ComputerEntity> getComputerByObjectSid(String objectSid) {
         logger.info("Поиск компьютера в БД по Sid {}", objectSid);
         return computerRepository.findByObjectSid(SidUtils.parse(objectSid));
     }
 
-    public List<ComputerEntity> getComputerByObjectGuid(String objectGuid){
+    /**
+     * Ищет компьютеры по {@code objectGUID}.
+     *
+     * @param objectGuid GUID в формате {@code xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}
+     * @return список найденных компьютеров
+     */
+    public List<ComputerEntity> getComputerByObjectGuid(String objectGuid) {
         logger.info("Поиск компьютера по GUID {}", objectGuid);
         return computerRepository.findByObjectGuid(ObjectGuidUtils.toBytes(objectGuid));
     }
 
-    public List<ComputerEntity> getComputerByCn(String cn){
+    /**
+     * Ищет компьютеры по имени {@code cn}.
+     *
+     * @param cn имя компьютера
+     * @return список найденных компьютеров
+     */
+    public List<ComputerEntity> getComputerByCn(String cn) {
         logger.info("Поиск компьютера по имени компьютера cn {}", cn);
         return computerRepository.findByCn(cn);
     }

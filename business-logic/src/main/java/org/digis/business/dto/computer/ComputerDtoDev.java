@@ -9,6 +9,15 @@ import lombok.experimental.SuperBuilder;
 
 import java.util.List;
 
+/**
+ * Полное DTO компьютера для разработки и отладочных запросов.
+ * <p>
+ * Повторяет набор полей {@link org.digis.ad.model.AdComputer} и
+ * {@link org.digis.persistence.entity.ComputerEntity}. Бинарные поля
+ * ({@code byte[]}) представлены строками в человекочитаемом виде:
+ * GUID, SID или Base64. Поле {@code distinguishedName} наследуется из
+ * {@link ComputerDto}.
+ */
 @Data
 @SuperBuilder
 @NoArgsConstructor
@@ -36,6 +45,8 @@ public class ComputerDtoDev extends ComputerDto {
     private Integer instanceType;
 
     private Boolean isCriticalSystemObject;
+
+    private Boolean isDeleted;
 
     private String lastLogoff;
 
